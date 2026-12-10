@@ -1,0 +1,26 @@
+name: Validate Houdini license queue policy
+on:
+  push:
+    branches: [test/houdini-queue-max-20261210]
+permissions: {}
+jobs:
+  Queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        request: [mainline-1, release-windows, mainline-2, release-linux]
+    concurrency:
+      group: houdini-queue-smoke-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Exercise a serialized queue slot without licenses
+        env:
+          REQUEST: ${{ matrix.request }}
+        run: |
+          echo "Queue slot: $REQUEST"
+          date -u +%FT%TZ
+          sleep 10
+          date -u +%FT%TZ
